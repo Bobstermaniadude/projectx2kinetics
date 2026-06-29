@@ -1,0 +1,16 @@
+{
+  "name": "project-x-chemical-kinetics-lab",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Project X: Chemical Kinetics Lab",
+  "scripts": {
+    "dev": "vercel dev",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "resend": "latest"
+  },
+  "devDependencies": {
+    "vercel": "latest"
+  }
+}

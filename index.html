@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Project X: Chemical Kinetics Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="ambient-grid"></div>
+  <div class="app-shell">
+    <header class="app-header panel">
+      <div class="header-main">
+        <div class="brand-block">
+          <div class="brand-row">
+            <span class="brand-badge">Project X</span>
+            <p class="eyebrow">Interactive reaction-rate simulation</p>
+          </div>
+          <h1>Chemical Kinetics Lab</h1>
+          <p class="brand-copy">
+            Explore reaction progress, energy landscapes, and kinetic models through a cleaner, science-focused simulation workspace.
+          </p>
+        </div>
+
+        <div class="header-controls">
+          <button id="startButton" class="action primary" type="button">Start</button>
+          <button id="pauseButton" class="action" type="button">Pause</button>
+          <button id="resetButton" class="action" type="button">Reset</button>
+          <button id="reportBugButton" class="action accent-action" type="button">Report Bug</button>
+          <button id="viewReportsButton" class="action" type="button">View Reports</button>
+        </div>
+      </div>
+
+      <div class="header-summary" aria-label="Key live metrics">
+        <div class="summary-card">
+          <span class="metric-label">Scenario</span>
+          <strong id="scenarioSummary">A -&gt; P</strong>
+        </div>
+        <div class="summary-card">
+          <span class="metric-label">State</span>
+          <strong id="simulationState">Ready</strong>
+        </div>
+        <div class="summary-card">
+          <span class="metric-label">Conversion</span>
+          <strong id="conversionValue">0.0%</strong>
+        </div>
+        <div class="summary-card">
+          <span class="metric-label">Auto Stop</span>
+          <strong id="autoStopState">Waiting</strong>
+        </div>
+        <div class="summary-card">
+          <span class="metric-label">k<sub>eff</sub></span>
+          <strong id="adjustedRateConstant">0.2500 s<sup>-1</sup></strong>
+        </div>
+        <div class="summary-card">
+          <span class="metric-label">Primary Product</span>
+          <strong id="productConcentration">0.000 mol/L</strong>
+        </div>
+        <div class="summary-card">
+          <span class="metric-label">Arrhenius Factor</span>
+          <strong id="arrheniusFactor">1.000x</strong>
+        </div>
+      </div>
+    </header>
+
+    <div class="workspace-shell">
+      <nav class="primary-nav panel" aria-label="Simulator sections">
+        <div class="nav-brand-block">
+          <span class="brand-badge small">Project X</span>
+          <p class="nav-brand-copy">Chemical kinetics tools</p>
+        </div>
+        <button class="primary-nav-button active" data-view="home" type="button">Home</button>
+        <button class="primary-nav-button" data-view="setup" type="button">Setup</button>
+        <button class="primary-nav-button" data-view="simulation" type="button">Simulation</button>
+        <button class="primary-nav-button" data-view="graphs" type="button">Graphs</button>
+        <button class="primary-nav-button" data-view="energy" type="button">Energy Profile</button>
+        <button class="primary-nav-button" data-view="chamber" type="button">Reaction Chamber</button>
+        <button class="primary-nav-button" data-view="details" type="button">Details / Equations</button>
+        <button class="primary-nav-button" data-view="comparison" type="button">Comparison Lab</button>
+      </nav>
+
+      <main class="app-layout">
+        <section class="workspace-panel panel active-view home-panel" data-view-panel="home">
+          <div class="home-hero">
+            <div>
+              <p class="eyebrow">Welcome</p>
+              <h2>Choose where you want to go.</h2>
+              <p class="section-copy">
+                Start from a clean home screen, then open only the part of the simulator you want to work in.
+              </p>
+            </div>
+            <div class="home-actions">
+              <button class="action primary" type="button" data-go-view="setup">Open Setup</button>
+              <button class="action" type="button" data-go-view="graphs">Go to Graphs</button>
+            </div>
+          </div>
+
+          <div class="home-grid">
+            <button class="home-card" type="button" data-go-view="setup">
+              <span class="group-label">Section</span>
+              <strong>Setup</strong>
+              <p>Reaction family, concentrations, catalyst, temperature, and kinetic constants.</p>
+            </button>
+            <button class="home-card" type="button" data-go-view="simulation">
+              <span class="group-label">Section</span>
+              <strong>Simulation</strong>
+              <p>Live concentration, rate, products, half-life, and endpoint status.</p>
+            </button>
+            <button class="home-card" type="button" data-go-view="graphs">
+              <span class="group-label">Section</span>
+              <strong>Graphs</strong>
+              <p>Main concentration plot with graph mode switching and transforms.</p>
+            </button>
+            <button class="home-card" type="button" data-go-view="energy">
+              <span class="group-label">Section</span>
+              <strong>Energy Profile</strong>
+              <p>Activation barrier, catalyst effect, and equilibrium pathway view.</p>
+            </button>
+            <button class="home-card" type="button" data-go-view="chamber">
+              <span class="group-label">Section</span>
+              <strong>Reaction Chamber</strong>
+              <p>Particle-based chamber view for reactant and product evolution.</p>
+            </button>
+            <button class="home-card" type="button" data-go-view="details">
+              <span class="group-label">Section</span>
+              <strong>Details / Equations</strong>
+              <p>Integrated laws, differential forms, Arrhenius relation, and derived values.</p>
+            </button>
+            <button class="home-card" type="button" data-go-view="comparison">
+              <span class="group-label">Section</span>
+              <strong>Comparison Lab</strong>
+              <p>Compare zero-, first-, and second-order behavior under shared conditions.</p>
+            </button>
+          </div>
+        </section>
+
+        <section class="workspace-panel panel" data-view-panel="setup">
+          <div class="section-header">
+            <div>
+              <p class="eyebrow">Section 01</p>
+              <h2>Setup</h2>
+              <p class="section-copy">Configure the active reaction family and environmental conditions before running the simulation.</p>
+            </div>
+          </div>
+
+          <div class="setup-grid">
+            <section class="control-group">
+              <div class="group-heading">
+                <p class="group-label">Reaction Identity</p>
+                <p class="group-copy">Name actual reactants and products, and define the displayed stoichiometric equation.</p>
+              </div>
+              <div class="species-grid">
+                <label class="control species-control">
+                  <span>Reactant 1</span>
+                  <div class="species-pair">
+                    <input id="stoichA" type="number" min="1" max="9" step="1" value="1">
+                    <input id="speciesAName" type="text" value="A" placeholder="NO2">
+                  </div>
+                </label>
+
+                <label class="control species-control" id="speciesBControl">
+                  <span>Reactant 2</span>
+                  <div class="species-pair">
+                    <input id="stoichB" type="number" min="1" max="9" step="1" value="1">
+                    <input id="speciesBName" type="text" value="B" placeholder="O2">
+                  </div>
+                </label>
+
+                <label class="control species-control" id="productPrimaryControl">
+                  <span>Product 1</span>
+                  <div class="species-pair">
+                    <input id="stoichP" type="number" min="1" max="9" step="1" value="1">
+                    <input id="productPrimaryName" type="text" value="P" placeholder="N2O4">
+                  </div>
+                </label>
+
+                <label class="control species-control" id="productSecondaryControl">
+                  <span>Product 2</span>
+                  <div class="species-pair">
+                    <input id="stoichC" type="number" min="1" max="9" step="1" value="1">
+                    <input id="productSecondaryName" type="text" value="C" placeholder="H2O">
+                  </div>
+                </label>
+              </div>
+            </section>
+
+            <section class="control-group">
+              <div class="group-heading">
+                <p class="group-label">Reaction Model</p>
+                <p class="group-copy">Choose the pathway and base reactant conditions.</p>
+              </div>
+              <div class="group-grid">
+                <label class="control">
+                  <span>Reaction Family</span>
+                  <select id="reactionFamily">
+                    <option value="single" selected>Single Reactant</option>
+                    <option value="parallel">Parallel Products</option>
+                    <option value="bimolecular">Two Reactants / Two Products</option>
+                    <option value="reversible">Reversible</option>
+                  </select>
+                </label>
+
+                <label class="control">
+                  <span>Order in Reactant A</span>
+                  <select id="reactionType">
+                    <option value="zero">Zero-Order</option>
+                    <option value="first" selected>First-Order</option>
+                    <option value="second">Second-Order</option>
+                  </select>
+                </label>
+
+                <label class="control">
+                  <span>Order in Reactant B</span>
+                  <select id="reactionOrderB">
+                    <option value="zero">Zero-Order</option>
+                    <option value="first" selected>First-Order</option>
+                    <option value="second">Second-Order</option>
+                  </select>
+                </label>
+
+                <label class="control">
+                  <span>Initial Concentration [A<sub>0</sub>]</span>
+                  <input id="initialConcentration" type="number" min="0.01" step="0.01" value="1.00">
+                </label>
+
+                <label class="control" id="reactantBControl">
+                  <span>Initial Concentration [B<sub>0</sub>]</span>
+                  <input id="initialConcentrationB" type="number" min="0.01" step="0.01" value="1.00">
+                </label>
+              </div>
+            </section>
+
+            <section class="control-group">
+              <div class="group-heading">
+                <p class="group-label">Rate and Temperature</p>
+                <p class="group-copy">Tune the kinetic constants, activation barrier, and catalyst behavior.</p>
+              </div>
+              <div class="group-grid">
+                <label class="control range-control">
+                  <span>Base Rate Constant k<sub>ref</sub></span>
+                  <div class="range-wrap">
+                    <input id="rateConstant" type="range" min="0.01" max="2.50" step="0.01" value="0.25">
+                    <input id="rateConstantNumber" type="number" min="0.01" max="2.50" step="0.01" value="0.25">
+                  </div>
+                </label>
+
+                <label class="control range-control" id="reverseRateControl">
+                  <span>Reverse Rate Constant k<sub>rev</sub></span>
+                  <div class="range-wrap">
+                    <input id="reverseRateConstant" type="range" min="0.00" max="2.50" step="0.01" value="0.10">
+                    <input id="reverseRateConstantNumber" type="number" min="0.00" max="2.50" step="0.01" value="0.10">
+                  </div>
+                </label>
+
+                <label class="control range-control" id="branchControl">
+                  <span>Branching to B (% of product flow)</span>
+                  <div class="range-wrap">
+                    <input id="branchRatio" type="range" min="0" max="100" step="1" value="50">
+                    <input id="branchRatioNumber" type="number" min="0" max="100" step="1" value="50">
+                  </div>
+                </label>
+
+                <label class="control range-control">
+                  <span>Temperature T (K)</span>
+                  <div class="range-wrap">
+                    <input id="temperature" type="range" min="260" max="420" step="1" value="298">
+                    <input id="temperatureNumber" type="number" min="260" max="420" step="1" value="298">
+                  </div>
+                </label>
+
+                <label class="control range-control">
+                  <span>Activation Energy E<sub>a</sub> (kJ/mol)</span>
+                  <div class="range-wrap">
+                    <input id="activationEnergy" type="range" min="20" max="120" step="1" value="55">
+                    <input id="activationEnergyNumber" type="number" min="20" max="120" step="1" value="55">
+                  </div>
+                </label>
+
+                <label class="control toggle-control">
+                  <span>Catalyst</span>
+                  <button id="catalystToggle" class="toggle-button" type="button" aria-pressed="false">
+                    <span class="toggle-dot"></span>
+                    <span id="catalystLabel">Inactive</span>
+                  </button>
+                </label>
+
+                <label class="control range-control">
+                  <span>Catalyst Effect (% E<sub>a</sub> reduction)</span>
+                  <div class="range-wrap">
+                    <input id="catalystStrength" type="range" min="0" max="60" step="1" value="25">
+                    <input id="catalystStrengthNumber" type="number" min="0" max="60" step="1" value="25">
+                  </div>
+                </label>
+
+                <label class="control range-control">
+                  <span>Auto Stop Delay (s)</span>
+                  <div class="range-wrap">
+                    <input id="autoStopDelay" type="range" min="0" max="10" step="1" value="5">
+                    <input id="autoStopDelayNumber" type="number" min="0" max="10" step="1" value="5">
+                  </div>
+                </label>
+              </div>
+            </section>
+
+            <aside class="info-card panel">
+              <p class="group-label">Workflow</p>
+              <h3>Run, then inspect section by section.</h3>
+              <p class="metric-note">
+                Use Setup to define conditions, Graphs to follow concentration changes, Simulation to monitor state, and the other sections for mechanism, energy, equations, and comparisons.
+              </p>
+            </aside>
+          </div>
+        </section>
+
+        <section class="workspace-panel panel" data-view-panel="simulation">
+          <div class="section-header">
+            <div>
+              <p class="eyebrow">Section 02</p>
+              <h2>Simulation</h2>
+              <p class="section-copy">A focused live readout of reactants, products, rate, and endpoint status.</p>
+            </div>
+          </div>
+
+          <div class="simulation-grid">
+            <section class="side-group">
+              <div class="side-group-header"><p class="group-label">Live Data</p></div>
+              <div class="side-group-grid two-up">
+                <section class="metric-card">
+                  <p class="metric-label" id="primaryReactantLabel">Primary Reactant</p>
+                  <p class="metric-value" id="currentConcentration">1.000 mol/L</p>
+                </section>
+
+                <section class="metric-card" id="secondaryReactantCard">
+                  <p class="metric-label" id="secondaryReactantLabel">Secondary Reactant</p>
+                  <p class="metric-value" id="secondaryReactantValue">1.000 mol/L</p>
+                </section>
+
+                <section class="metric-card">
+                  <p class="metric-label">Reaction Rate</p>
+                  <p class="metric-value" id="reactionRate">0.250 mol L<sup>-1</sup> s<sup>-1</sup></p>
+                </section>
+
+                <section class="metric-card">
+                  <p class="metric-label">Elapsed Time</p>
+                  <p class="metric-value" id="elapsedTimeValue">0.000 s</p>
+                  <p class="metric-note" id="endpointStatus">The simulation is ready to run.</p>
+                </section>
+              </div>
+            </section>
+
+            <section class="side-group">
+              <div class="side-group-header"><p class="group-label">Products and State</p></div>
+              <div class="side-group-grid two-up">
+                <section class="metric-card">
+                  <p class="metric-label" id="productALabel">Product [P]</p>
+                  <p class="metric-value" id="productAValue">0.000 mol/L</p>
+                </section>
+
+                <section class="metric-card" id="productBCard">
+                  <p class="metric-label" id="productBLabel">Product [Q]</p>
+                  <p class="metric-value" id="productBValue">0.000 mol/L</p>
+                </section>
+
+                <section class="metric-card">
+                  <p class="metric-label">Half-Life t<sub>1/2</sub></p>
+                  <p class="metric-value" id="halfLife">2.773 s</p>
+                  <p class="metric-note" id="halfLifeNote">Calculated from the active kinetic model.</p>
+                </section>
+
+                <section class="metric-card">
+                  <p class="metric-label">Transition Snapshot</p>
+                  <div class="snapshot-stack">
+                    <div class="snapshot-row">
+                      <span>Reactant Pool</span>
+                      <strong id="reactantPool">100.0%</strong>
+                    </div>
+                    <div class="snapshot-row">
+                      <span>Product Pool</span>
+                      <strong id="productPool">0.0%</strong>
+                    </div>
+                    <div class="snapshot-row">
+                      <span>Effective E<sub>a</sub></span>
+                      <strong id="effectiveActivationEnergy">55.0 kJ/mol</strong>
+                    </div>
+                  </div>
+                </section>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section class="workspace-panel panel" data-view-panel="graphs">
+          <div class="section-header">
+            <div>
+              <p class="eyebrow">Section 03</p>
+              <h2>Graphs</h2>
+              <p class="section-copy">The main concentration plot stays front and center, with graph transforms available only when needed.</p>
+            </div>
+            <div class="panel-tools">
+              <div class="model-pill" id="modelEquation"></div>
+              <div class="graph-mode-inline control">
+                <span>Graph Mode</span>
+                <div class="segmented-control" id="graphModeGroup">
+                  <button class="segment active" data-graph-mode="primary" type="button">All Species</button>
+                  <button class="segment" data-graph-mode="reactants" type="button">Reactants</button>
+                  <button class="segment" data-graph-mode="products" type="button">Products</button>
+                  <button class="segment" data-graph-mode="lnprimary" type="button">ln[Primary]</button>
+                  <button class="segment" data-graph-mode="inverseprimary" type="button">1/[Primary]</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <canvas id="kineticsCanvas" width="1000" height="560" aria-label="Concentration versus time graph"></canvas>
+          <div class="legend-row" id="graphLegend"></div>
+        </section>
+
+        <section class="workspace-panel panel" data-view-panel="energy">
+          <div class="section-header">
+            <div>
+              <p class="eyebrow">Section 04</p>
+              <h2>Energy Profile</h2>
+              <p class="section-copy">Inspect the barrier height, catalyst effect, and equilibrium pathway separately from the concentration plot.</p>
+            </div>
+            <div class="model-pill subtle-pill" id="energyStatus">Barrier calibrated</div>
+          </div>
+          <canvas id="energyCanvas" width="1000" height="520" aria-label="Reaction energy profile"></canvas>
+        </section>
+
+        <section class="workspace-panel panel" data-view-panel="chamber">
+          <div class="section-header">
+            <div>
+              <p class="eyebrow">Section 05</p>
+              <h2>Reaction Chamber</h2>
+              <p class="section-copy">Watch reactant and product populations shift in the chamber without competing dashboards around it.</p>
+            </div>
+            <div class="model-pill subtle-pill" id="chamberStatus">Reactants dominate</div>
+          </div>
+          <div class="chamber-scene" id="reactionChamber" aria-label="Reaction chamber visualization">
+            <div class="chamber-backdrop"></div>
+            <div class="chamber-grid"></div>
+            <div class="chamber-floor"></div>
+            <div class="particle-layer" id="particleLayer"></div>
+          </div>
+          <div class="scene-caption" id="chamberCaption">
+            Reactant particles convert into products according to the active reaction family.
+          </div>
+        </section>
+
+        <section class="workspace-panel panel" data-view-panel="details">
+          <div class="section-header">
+            <div>
+              <p class="eyebrow">Section 06</p>
+              <h2>Details / Equations</h2>
+              <p class="section-copy">Reference equations and derived values are collected here so the main simulator stays visually lighter.</p>
+            </div>
+            <div class="model-pill subtle-pill" id="detailsMode">Analytical View</div>
+          </div>
+
+          <div class="details-grid">
+            <article class="detail-card">
+              <p class="metric-label">Integrated Rate Law</p>
+              <p class="detail-equation" id="formulaDisplay"></p>
+              <p class="metric-note" id="lawDescription"></p>
+            </article>
+
+            <article class="detail-card">
+              <p class="metric-label">Differential Rate Expression</p>
+              <p class="detail-equation" id="rateLawDisplay"></p>
+              <p class="metric-note">The instantaneous rate depends on the active model and concentrations.</p>
+            </article>
+
+            <article class="detail-card">
+              <p class="metric-label">Arrhenius Adjustment</p>
+              <p class="detail-equation" id="arrheniusEquation"></p>
+              <p class="metric-note">The effective rate constant is computed relative to a 298 K reference state.</p>
+            </article>
+
+            <article class="detail-card">
+              <p class="metric-label">Linearized Plot Signal</p>
+              <p class="detail-equation" id="linearSignal"></p>
+              <p class="metric-note">Use transformed traces to identify kinetic order experimentally.</p>
+            </article>
+
+            <article class="detail-card span-two">
+              <p class="metric-label">Derived Values</p>
+              <div class="mini-table" id="detailsTable"></div>
+            </article>
+          </div>
+        </section>
+
+        <section class="workspace-panel panel" data-view-panel="comparison">
+          <div class="section-header">
+            <div>
+              <p class="eyebrow">Section 07</p>
+              <h2>Comparison Lab</h2>
+              <p class="section-copy">Compare zero-, first-, and second-order traces under the same conditions in a dedicated section.</p>
+            </div>
+            <div class="model-pill subtle-pill" id="comparisonMode">Parallel kinetics</div>
+          </div>
+          <canvas id="comparisonCanvas" width="1000" height="560" aria-label="Reaction order comparison graph"></canvas>
+          <div class="legend-row" id="comparisonLegend"></div>
+        </section>
+      </main>
+    </div>
+
+    <section class="reports-drawer panel" id="reportsDrawer" hidden aria-label="Saved bug reports">
+      <div class="drawer-header">
+        <div>
+          <p class="eyebrow">Bug Reports</p>
+          <h2>Saved Reports</h2>
+        </div>
+        <button id="closeReportsButton" class="action small-action" type="button">Close</button>
+      </div>
+      <div id="reportsEmptyState" class="empty-state">No bug reports saved yet.</div>
+      <div id="reportsList" class="reports-list"></div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="bugModal" hidden>
+    <div class="modal-card panel" role="dialog" aria-modal="true" aria-labelledby="bugModalTitle">
+      <div class="modal-header">
+        <div>
+          <p class="eyebrow">Project X</p>
+          <h2 id="bugModalTitle">Report a Bug</h2>
+        </div>
+        <button id="closeBugModalButton" class="action small-action" type="button">Close</button>
+      </div>
+
+      <form id="bugReportForm" class="bug-form">
+        <label class="control">
+          <span>Bug Title</span>
+          <input id="bugTitle" name="bugTitle" type="text" required placeholder="Short summary">
+        </label>
+
+        <label class="control">
+          <span>Description</span>
+          <textarea id="bugDescription" name="bugDescription" rows="5" required placeholder="What happened, and how can it be reproduced?"></textarea>
+        </label>
+
+        <div class="bug-form-grid">
+          <label class="control">
+            <span>Severity</span>
+            <select id="bugSeverity" name="bugSeverity">
+              <option value="low">Low</option>
+              <option value="medium" selected>Medium</option>
+              <option value="high">High</option>
+            </select>
+          </label>
+
+          <label class="control">
+            <span>Contact (optional)</span>
+            <input id="bugContact" name="bugContact" type="text" placeholder="Email or note">
+          </label>
+        </div>
+
+        <p id="bugFormFeedback" class="form-feedback" hidden>Bug report saved locally / submitted for review.</p>
+
+        <div class="modal-actions">
+          <button type="submit" class="action primary">Submit</button>
+          <button id="cancelBugModalButton" type="button" class="action">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
